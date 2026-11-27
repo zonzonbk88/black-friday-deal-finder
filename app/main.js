@@ -12,8 +12,10 @@ import { detailPage, listPage, missingPage } from './views.js';
 
 const app = document.getElementById('app');
 
+const SORTS = ['biggest-off', 'new-low-first', 'biggest-save', 'lowest-price'];
+
 function defaultState() {
-  return { query: '', category: 'All', store: 'All', minOff: 0, sort: 'new-low-first' };
+  return { query: '', category: 'All', store: 'All', minOff: 0, sort: 'biggest-off' };
 }
 
 function readState() {
@@ -23,7 +25,9 @@ function readState() {
   if (params.has('cat')) state.category = params.get('cat');
   if (params.has('store')) state.store = params.get('store');
   if (params.has('off')) state.minOff = Number(params.get('off')) || 0;
-  if (params.has('sort')) state.sort = params.get('sort');
+  // An unknown sort in a shared link falls back to the default instead of
+  // silently showing the deals in their file order.
+  if (params.has('sort') && SORTS.includes(params.get('sort'))) state.sort = params.get('sort');
   return state;
 }
 
@@ -33,7 +37,7 @@ function writeState(state) {
   if (state.category !== 'All') params.set('cat', state.category);
   if (state.store !== 'All') params.set('store', state.store);
   if (state.minOff) params.set('off', String(state.minOff));
-  if (state.sort !== 'new-low-first') params.set('sort', state.sort);
+  if (state.sort !== 'biggest-off') params.set('sort', state.sort);
   const query = params.toString();
   history.replaceState(null, '', query ? `#/?${query}` : '#/');
 }

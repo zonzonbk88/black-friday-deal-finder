@@ -65,13 +65,15 @@ export function statsBar(deals) {
 export function toolbar(deals, state) {
   const cats = categories(deals);
   const sts = stores(deals);
+  const catCounts = {};
+  for (const d of deals) catCounts[d.category] = (catCounts[d.category] ?? 0) + 1;
   const opt = (v, cur, label) => `<option value="${escape(v)}"${v === cur ? ' selected' : ''}>${escape(label ?? v)}</option>`;
   return `<div class="toolbar">
   <div class="field grow"><label for="q">Search deals</label><input id="q" type="search" placeholder="Try “AirPods”, “TV” or “Dyson”…" value="${escape(state.query)}"></div>
-  <div class="field"><label for="cat">Category</label><select id="cat">${opt('All', state.category)}${cats.map((c) => opt(c, state.category)).join('')}</select></div>
+  <div class="field"><label for="cat">Category</label><select id="cat">${opt('All', state.category, `All (${deals.length})`)}${cats.map((c) => opt(c, state.category, `${c} (${catCounts[c]})`)).join('')}</select></div>
   <div class="field"><label for="store">Store</label><select id="store">${opt('All', state.store)}${sts.map((s) => opt(s, state.store)).join('')}</select></div>
   <div class="field"><label for="off">Min. discount</label><select id="off">${[0, 25, 40, 50].map((n) => opt(String(n), String(state.minOff), n === 0 ? 'Any discount' : `${n}% off or more`)).join('')}</select></div>
-  <div class="field"><label for="sort">Sort by</label><select id="sort">${opt('new-low-first', state.sort, 'New lows first')}${opt('biggest-off', state.sort, 'Biggest % off')}${opt('biggest-save', state.sort, 'Biggest $ saved')}${opt('lowest-price', state.sort, 'Lowest price')}</select></div>
+  <div class="field"><label for="sort">Sort by</label><select id="sort">${opt('biggest-off', state.sort, 'Biggest % off')}${opt('new-low-first', state.sort, 'New lows first')}${opt('biggest-save', state.sort, 'Biggest $ saved')}${opt('lowest-price', state.sort, 'Lowest price')}</select></div>
 </div>`;
 }
 
